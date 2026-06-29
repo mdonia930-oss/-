@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام دنيا المحاسبي</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #f3f4f6; min-height: 100vh; }
+    .inp { width: 100%; border: 2px solid #fbbf24; background: #fefce8; border-radius: 12px; padding: 10px 12px; text-align: right; font-weight: bold; font-size: 14px; outline: none; color: #1f2937; }
+    .inp:focus { border-color: #f97316; }
+    .btn-primary { width: 100%; background: #1e3a8a; color: white; font-weight: bold; padding: 14px; border-radius: 16px; border: none; font-size: 16px; cursor: pointer; transition: transform 0.1s; }
+    .btn-primary:active { transform: scale(0.97); }
+    .card { background: white; border-radius: 20px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .lbl { display: block; text-align: right; font-size: 11px; font-weight: bold; color: #6b7280; margin-bottom: 4px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .tag { background: #f3f4f6; border-radius: 10px; padding: 4px 10px; font-size: 11px; color: #6b7280; }
+    .section-blue { background: #eff6ff; border-radius: 16px; padding: 12px; margin-bottom: 8px; }
+    .section-red { background: #fef2f2; border-radius: 16px; padding: 12px; margin-bottom: 8px; }
+    .section-purple { background: #faf5ff; border-radius: 16px; padding: 12px; margin-bottom: 8px; }
+    .mini-card { border-radius: 12px; padding: 10px; text-align: center; }
+    .mini-card p:first-child { font-size: 10px; color: #9ca3af; margin-bottom: 2px; }
+    .mini-card p:last-child { font-weight: bold; font-size: 14px; }
+    .row-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f9fafb; }
+    .msg { margin: 8px 12px; text-align: center; padding: 8px; border-radius: 12px; font-size: 13px; font-weight: bold; }
+    .msg.ok { background: #dcfce7; color: #15803d; }
+    .msg.err { background: #fee2e2; color: #dc2626; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e5e7eb; display: flex; z-index: 100; box-shadow: 0 -2px 8px rgba(0,0,0,0.06); }
+    .nav-btn { flex: 1; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: none; background: transparent; cursor: pointer; font-size: 11px; font-weight: bold; color: #9ca3af; transition: all 0.15s; }
+    .nav-btn.active { color: #1d4ed8; background: #eff6ff; }
+    .nav-btn span:first-child { font-size: 18px; }
+    .header { background: #1e3a8a; color: white; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .header h1 { font-size: 18px; font-weight: bold; }
+    .content { max-width: 480px; margin: 0 auto; padding: 12px; padding-bottom: 80px; }
+    .net-card { border-radius: 16px; padding: 16px; text-align: center; }
+    .net-card .label { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+    .net-card .value { font-size: 40px; font-weight: bold; }
+    .net-card .unit { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+    .rate-bar { background: #e5e7eb; border-radius: 999px; height: 8px; margin-top: 6px; }
+    .rate-fill { height: 8px; border-radius: 999px; transition: width 0.3s; }
+    .capital-card { background: #1e3a8a; color: white; border-radius: 20px; padding: 16px; margin-bottom: 12px; text-align: center; }
+    .inv-total { background: #14532d; color: white; border-radius: 20px; padding: 16px; margin-bottom: 12px; text-align: center; }
+    .day-card { background: white; border-radius: 16px; padding: 14px; margin-bottom: 8px; border-right: 4px solid #4ade80; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .day-card.neg { border-right-color: #f87171; }
+    .del-btn { color: #fca5a5; font-size: 11px; background: none; border: none; cursor: pointer; }
+    input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const KEY = "donia_pro";
+const INV_KEY = "donia_pro_inv";
+const MON_KEY = "donia_pro_mon";
+
+const loadArr = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
+const saveArr = (k, d) => { try { localStorage.setItem(k, JSON.stringify(d)); } catch {} };
+const loadObj = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) || def; } catch { return def; } };
+const saveObj = (k, d) => { try { localStorage.setItem(k, JSON.stringify(d)); } catch {} };
+const fmt = (n) => Number(n || 0).toLocaleString("ar-EG");
+const today = () => new Date().toISOString().split("T")[0];
+const getWeek = (s) => { const d = new Date(s), w = new Date(d); w.setDate(d.getDate() - d.getDay()); return w.toISOString().split("T")[0]; };
+const getMonth = (s) => s?.slice(0, 7) || "";
+
+const INIT = { date: today(), collected: "", fees: "", material: "", orders: "", returns: "", ads: "", packing: "", transport: "", personal: "", other: "" };
+const INIT_INV = { supplier: "", name: "", qty: "", price: "" };
+const INIT_MON = { salary: "", rent: "", subscriptions: "", gameya: "" };
+
+function App() {
+  const [tab, setTab] = useState("daily");
+  const [records, setRecords] = useState(() => loadArr(KEY));
+  const [inventory, setInventory] = useState(() => loadArr(INV_KEY));
+  const [monExp, setMonExp] = useState(() => loadObj(MON_KEY, INIT_MON));
+  const [form, setForm] = useState(INIT);
+  const [invForm, setInvForm] = useState(INIT_INV);
+  const [msg, setMsg] = useState({ text: "", ok: true });
+
+  const flash = (text, ok = true) => { setMsg({ text, ok }); setTimeout(() => setMsg({ text: "", ok: true }), 3000); };
+  const f = (k) => +form[k] || 0;
+  const m = (k) => +monExp[k] || 0;
+
+  const income = f("collected") - f("fees") - f("material");
+  const opExp = f("ads") + f("packing") + f("transport") + f("personal") + f("other");
+  const net = income - opExp;
+  const monTotal = m("salary") + m("rent") + m("subscriptions") + m("gameya");
+  const successRate = f("orders") + f("returns") > 0 ? Math.round(f("orders") / (f("orders") + f("returns")) * 100) : 0;
+
+  const saveRecord = () => {
+    if (!form.collected) return flash("❌ دخلي التحصيل أولاً", false);
+    const inc = f("collected") - f("fees") - f("material");
+    const exp = f("ads") + f("packing") + f("transport") + f("personal") + f("other");
+    const rec = { id: Date.now(), date: form.date, collected: f("collected"), fees: f("fees"), material: f("material"), orders: f("orders"), returns: f("returns"), ads: f("ads"), packing: f("packing"), transport: f("transport"), personal: f("personal"), other: f("other"), income: inc, expenses: exp, net: inc - exp, week: getWeek(form.date), month: getMonth(form.date) };
+    const upd = [rec, ...records].sort((a, b) => b.date.localeCompare(a.date));
+    setRecords(upd); saveArr(KEY, upd);
+    setForm({ ...INIT, date: today() });
+    flash("✅ اتحفظ اليوم!");
+  };
+
+  const saveInv = () => {
+    if (!invForm.name || !invForm.qty || !invForm.price) return flash("❌ اكملي بيانات البضاعة", false);
+    const rec = { id: Date.now(), ...invForm, qty: +invForm.qty, price: +invForm.price, total: +invForm.qty * +invForm.price };
+    const upd = [rec, ...inventory];
+    setInventory(upd); saveArr(INV_KEY, upd);
+    setInvForm(INIT_INV);
+    flash("✅ اتحفظت البضاعة!");
+  };
+
+  const saveMonExp = () => {
+    saveObj(MON_KEY, monExp);
+    flash("✅ اتحفظت المصاريف الثابتة!");
+  };
+
+  const agg = (arr) => arr.reduce((a, r) => ({
+    collected: a.collected+r.collected, fees: a.fees+r.fees, material: a.material+r.material,
+    orders: a.orders+r.orders, returns: a.returns+r.returns,
+    ads: a.ads+r.ads, packing: a.packing+r.packing, transport: a.transport+r.transport,
+    personal: a.personal+r.personal, other: a.other+r.other,
+    income: a.income+r.income, expenses: a.expenses+r.expenses, net: a.net+r.net, days: a.days+1
+  }), { collected:0,fees:0,material:0,orders:0,returns:0,ads:0,packing:0,transport:0,personal:0,other:0,income:0,expenses:0,net:0,days:0 });
+
+  const groupBy = (key) => { const map = {}; records.forEach(r => { if (!map[r[key]]) map[r[key]] = []; map[r[key]].push(r); }); return map; };
+  const weekGroups = groupBy("week");
+  const monthGroups = groupBy("month");
+  const totalInventory = inventory.reduce((s, i) => s + (i.total || 0), 0);
+  const totalCapital = 15259 + totalInventory + 109800 + 54340 + 15280;
+
+  const RateBar = ({ orders, rets }) => {
+    if (!orders && !rets) return null;
+    const rate = orders + rets > 0 ? Math.round(orders / (orders + rets) * 100) : 0;
+    const color = rate >= 60 ? "#22c55e" : rate >= 40 ? "#eab308" : "#ef4444";
+    const textColor = rate >= 60 ? "#16a34a" : rate >= 40 ? "#ca8a04" : "#dc2626";
+    return (
+      <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #f3f4f6" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 4 }}>
+          <span style={{ color: "#f87171" }}>↩️ مرتجع: {rets}</span>
+          <span style={{ fontWeight: "bold", color: textColor }}>نجاح: {rate}%</span>
+          <span style={{ color: "#4ade80" }}>📦 أوردرات: {orders}</span>
+        </div>
+        <div className="rate-bar"><div className="rate-fill" style={{ width: `${rate}%`, background: color }}></div></div>
+      </div>
+    );
+  };
+
+  const PeriodCard = ({ data }) => {
+    const { income, ads, packing, transport, personal, other, expenses, net, orders, returns: rets, days } = data;
+    const netColor = net >= 0 ? "#16a34a" : "#dc2626";
+    const netBg = net >= 0 ? "#f0fdf4" : "#fef2f2";
+    return (
+      <div>
+        <div className="net-card" style={{ background: netBg, marginBottom: 10 }}>
+          <div className="label">🎯 صافي الربح</div>
+          <div className="value" style={{ color: netColor }}>{fmt(net)}</div>
+          <div className="unit">جنيه {days > 1 ? `| متوسط اليوم: ${fmt(Math.round(net/days))}` : ""}</div>
+        </div>
+        <div className="grid2" style={{ marginBottom: 10 }}>
+          <div className="mini-card" style={{ background: "#eff6ff" }}><p>💰 صافي التحصيل</p><p style={{ color: "#2563eb" }}>{fmt(income)}</p></div>
+          <div className="mini-card" style={{ background: "#fef2f2" }}><p>💸 إجمالي المصاريف</p><p style={{ color: "#dc2626" }}>{fmt(expenses)}</p></div>
+        </div>
+        <div style={{ background: "#f9fafb", borderRadius: 12, padding: 12 }}>
+          <p style={{ fontSize: 11, fontWeight: "bold", color: "#6b7280", textAlign: "right", marginBottom: 8 }}>تفاصيل المصاريف</p>
+          {[["📱 إعلانات", ads], ["📦 تغليف", packing], ["🚗 مواصلات", transport], ["👤 شخصية", personal], ["➕ أخرى", other]].filter(([,v]) => v > 0).map(([label, val]) => (
+            <div key={label} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
+              <span style={{ fontWeight: "bold", color: "#374151" }}>{fmt(val)} جنيه</span>
+              <span style={{ color: "#6b7280" }}>{label}</span>
+            </div>
+          ))}
+          {income > 0 && (
+            <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #e5e7eb" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11 }}>
+                <span style={{ fontWeight: "bold", color: "#f97316" }}>{Math.round(ads/income*100)}%</span>
+                <span style={{ color: "#9ca3af" }}>نسبة الإعلانات</span>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginTop: 3 }}>
+                <span style={{ fontWeight: "bold", color: "#ef4444" }}>{Math.round(expenses/income*100)}%</span>
+                <span style={{ color: "#9ca3af" }}>نسبة المصاريف الكلية</span>
+              </div>
+            </div>
+          )}
+        </div>
+        <RateBar orders={orders} rets={rets} />
+      </div>
+    );
+  };
+
+  const tabs = [
+    { key: "daily", icon: "📅", label: "يومي" },
+    { key: "weekly", icon: "📊", label: "أسبوعي" },
+    { key: "monthly", icon: "📆", label: "شهري" },
+    { key: "fixed", icon: "🗓️", label: "ثابت" },
+    { key: "inventory", icon: "📦", label: "مخزون" },
+    { key: "capital", icon: "💰", label: "رأس المال" },
+  ];
+
+  return (
+    <div>
+      <div className="header"><h1>💼 نظام دنيا المحاسبي</h1></div>
+      {msg.text && <div className={`msg ${msg.ok ? "ok" : "err"}`}>{msg.text}</div>}
+
+      <div className="content">
+
+        {/* ===== يومي ===== */}
+        {tab === "daily" && (
+          <div>
+            <div className="card">
+              <div style={{ background: "#fff7ed", borderRadius: 12, padding: "8px 12px", textAlign: "center", marginBottom: 16, color: "#c2410c", fontWeight: "bold", fontSize: 13 }}>⏱️ سجلي بيانات اليوم</div>
+              <label className="lbl">📅 التاريخ</label>
+              <input type="date" className="inp" value={form.date} onChange={e => setForm({...form, date: e.target.value})} style={{ marginBottom: 12 }} />
+
+              <div className="section-blue">
+                <p style={{ color: "#1d4ed8", fontWeight: "bold", fontSize: 13, textAlign: "right", marginBottom: 10 }}>📦 Bosta</p>
+                <label className="lbl">💰 التحصيل</label>
+                <input type="number" placeholder="0" className="inp" value={form.collected} onChange={e => setForm({...form, collected: e.target.value})} style={{ marginBottom: 8 }} />
+                <div className="grid2" style={{ marginBottom: 8 }}>
+                  <div><label className="lbl">رسوم Bosta</label><input type="number" placeholder="0" className="inp" value={form.fees} onChange={e => setForm({...form, fees: e.target.value})} /></div>
+                  <div><label className="lbl">Bosta Material</label><input type="number" placeholder="0" className="inp" value={form.material} onChange={e => setForm({...form, material: e.target.value})} /></div>
+                </div>
+                <div className="grid2" style={{ marginBottom: 8 }}>
+                  <div><label className="lbl">📦 عدد الأوردرات</label><input type="number" placeholder="0" className="inp" value={form.orders} onChange={e => setForm({...form, orders: e.target.value})} /></div>
+                  <div><label className="lbl">↩️ عدد المرتجع</label><input type="number" placeholder="0" className="inp" value={form.returns} onChange={e => setForm({...form, returns: e.target.value})} /></div>
+                </div>
+                {form.collected && (
+                  <div className="grid2">
+                    <div className="mini-card" style={{ background: "#dbeafe" }}><p>صافي التحصيل</p><p style={{ color: "#1d4ed8" }}>{fmt(income)} جنيه</p></div>
+                    {f("orders")+f("returns") > 0 && <div className="mini-card" style={{ background: successRate >= 60 ? "#dcfce7" : successRate >= 40 ? "#fef9c3" : "#fee2e2" }}><p>نسبة النجاح</p><p style={{ color: successRate >= 60 ? "#15803d" : successRate >= 40 ? "#a16207" : "#dc2626" }}>{successRate}%</p></div>}
+                  </div>
+                )}
+              </div>
+
+              <div className="section-red">
+                <p style={{ color: "#b91c1c", fontWeight: "bold", fontSize: 13, textAlign: "right", marginBottom: 10 }}>💸 المصاريف</p>
+                <div className="grid2">
+                  {[["ads","📱 إعلانات فوري"],["packing","📦 تغليف"],["transport","🚗 مواصلات"],["personal","👤 شخصية"],["other","➕ أخرى"]].map(([key, label]) => (
+                    <div key={key} style={{ marginBottom: 8 }}>
+                      <label className="lbl">{label}</label>
+                      <input type="number" placeholder="0" className="inp" value={form[key]} onChange={e => setForm({...form, [key]: e.target.value})} />
+                    </div>
+                  ))}
+                </div>
+                <div className="mini-card" style={{ background: "#fee2e2" }}><p>إجمالي المصاريف</p><p style={{ color: "#dc2626" }}>{fmt(opExp)} جنيه</p></div>
+              </div>
+
+              <div className="net-card" style={{ background: net >= 0 ? "#f0fdf4" : "#fef2f2", marginBottom: 12 }}>
+                <div className="label">🎯 صافي اليوم</div>
+                <div className="value" style={{ color: net >= 0 ? "#16a34a" : "#dc2626" }}>{fmt(net)}</div>
+                <div className="unit">جنيه</div>
+              </div>
+
+              <button className="btn-primary" onClick={saveRecord}>✅ حفظ اليوم</button>
+            </div>
+
+            <p style={{ fontWeight: "bold", color: "#4b5563", fontSize: 13, textAlign: "right", marginBottom: 8 }}>آخر الأيام ({records.length})</p>
+            {records.length === 0 && <div className="card" style={{ textAlign: "center", color: "#9ca3af", padding: 32 }}>ابدأي وسجلي أول يوم! 🚀</div>}
+            {records.slice(0, 7).map(r => (
+              <div key={r.id} className={`day-card ${r.net < 0 ? "neg" : ""}`}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                  <button className="del-btn" onClick={() => { const u = records.filter(x => x.id !== r.id); setRecords(u); saveArr(KEY, u); }}>حذف</button>
+                  <span style={{ fontWeight: "bold", color: "#374151" }}>{r.date}</span>
+                </div>
+                <div className="grid3">
+                  <div className="mini-card" style={{ background: "#eff6ff" }}><p>تحصيل</p><p style={{ color: "#2563eb" }}>{fmt(r.income)}</p></div>
+                  <div className="mini-card" style={{ background: "#fef2f2" }}><p>مصاريف</p><p style={{ color: "#dc2626" }}>{fmt(r.expenses)}</p></div>
+                  <div className="mini-card" style={{ background: r.net >= 0 ? "#f0fdf4" : "#fef2f2" }}><p>صافي</p><p style={{ color: r.net >= 0 ? "#16a34a" : "#dc2626" }}>{fmt(r.net)}</p></div>
+                </div>
+                <RateBar orders={r.orders} rets={r.returns} />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* ===== أسبوعي ===== */}
+        {tab === "weekly" && (
+          <div>
+            {Object.keys(weekGroups).length === 0 && <div className="card" style={{ textAlign: "center", color: "#9ca3af", padding: 40 }}>مفيش بيانات لسه</div>}
+            {Object.entries(weekGroups).sort((a,b) => b[0].localeCompare(a[0])).map(([week, recs]) => {
+              const data = agg(recs);
+              return (
+                <div key={week} className="card">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                    <span className="tag">{data.days} أيام</span>
+                    <span style={{ fontWeight: "bold", color: "#374151" }}>أسبوع {week}</span>
+                  </div>
+                  <PeriodCard data={data} />
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ===== شهري ===== */}
+        {tab === "monthly" && (
+          <div>
+            {Object.keys(monthGroups).length === 0 && <div className="card" style={{ textAlign: "center", color: "#9ca3af", padding: 40 }}>مفيش بيانات لسه</div>}
+            {Object.entries(monthGroups).sort((a,b) => b[0].localeCompare(a[0])).map(([month, recs]) => {
+              const data = agg(recs);
+              return (
+                <div key={month} className="card">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                    <span className="tag">{data.days} يوم</span>
+                    <span style={{ fontWeight: "bold", color: "#374151", fontSize: 16 }}>{month}</span>
+                  </div>
+                  <PeriodCard data={data} />
+                  {monTotal > 0 && (
+                    <div style={{ marginTop: 12, background: "#faf5ff", borderRadius: 12, padding: 12 }}>
+                      <p style={{ fontSize: 11, fontWeight: "bold", color: "#7e22ce", textAlign: "right", marginBottom: 6 }}>🗓️ المصاريف الثابتة هذا الشهر</p>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+                        <span style={{ fontWeight: "bold", color: "#7e22ce" }}>{fmt(monTotal)} جنيه</span>
+                        <span style={{ color: "#6b7280" }}>إجمالي ثابت</span>
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginTop: 4 }}>
+                        <span style={{ fontWeight: "bold", color: data.net - monTotal >= 0 ? "#16a34a" : "#dc2626" }}>{fmt(data.net - monTotal)} جنيه</span>
+                        <span style={{ color: "#6b7280" }}>صافي بعد الثابت</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ===== مصاريف ثابتة ===== */}
+        {tab === "fixed" && (
+          <div>
+            <div className="card">
+              <div style={{ background: "#faf5ff", borderRadius: 12, padding: "8px 12px", textAlign: "center", marginBottom: 16, color: "#7e22ce", fontWeight: "bold", fontSize: 13 }}>🗓️ المصاريف الثابتة كل شهر</div>
+              <div style={{ marginBottom: 10 }}>
+                {[["salary","👷 مرتبات"],["rent","🏠 إيجار"],["subscriptions","💻 اشتراكات مواقع"],["gameya","🏦 قسط جمعية الشغل"]].map(([key, label]) => (
+                  <div key={key} style={{ marginBottom: 10 }}>
+                    <label className="lbl">{label}</label>
+                    <input type="number" placeholder="0" className="inp" value={monExp[key]} onChange={e => setMonExp({...monExp, [key]: e.target.value})} />
+                  </div>
+                ))}
+              </div>
+              <div className="mini-card" style={{ background: "#faf5ff", marginBottom: 12 }}>
+                <p>إجمالي المصاريف الثابتة</p>
+                <p style={{ color: "#7e22ce", fontSize: 22 }}>{fmt(monTotal)} جنيه / شهر</p>
+              </div>
+              <button className="btn-primary" style={{ background: "#7e22ce" }} onClick={saveMonExp}>✅ حفظ المصاريف الثابتة</button>
+            </div>
+            <div className="card">
+              <p style={{ fontWeight: "bold", color: "#374151", textAlign: "right", marginBottom: 12 }}>📊 التفاصيل</p>
+              {[["👷 مرتبات", monExp.salary],["🏠 إيجار", monExp.rent],["💻 اشتراكات", monExp.subscriptions],["🏦 قسط جمعية", monExp.gameya]].map(([label, val]) => (
+                <div key={label} className="row-item">
+                  <span style={{ fontWeight: "bold", fontSize: 14, color: "#7e22ce" }}>{fmt(+val||0)} جنيه</span>
+                  <span style={{ color: "#4b5563" }}>{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ===== مخزون ===== */}
+        {tab === "inventory" && (
+          <div>
+            <div className="card">
+              <div style={{ background: "#fff7ed", borderRadius: 12, padding: "8px 12px", textAlign: "center", marginBottom: 16, color: "#c2410c", fontWeight: "bold", fontSize: 13 }}>📦 إضافة بضاعة جديدة</div>
+              <label className="lbl">🏭 اسم المورد</label>
+              <input type="text" placeholder="اسم المورد" className="inp" value={invForm.supplier} onChange={e => setInvForm({...invForm, supplier: e.target.value})} style={{ marginBottom: 8 }} />
+              <label className="lbl">🛍️ اسم المنتج</label>
+              <input type="text" placeholder="اسم المنتج" className="inp" value={invForm.name} onChange={e => setInvForm({...invForm, name: e.target.value})} style={{ marginBottom: 8 }} />
+              <div className="grid2" style={{ marginBottom: 8 }}>
+                <div><label className="lbl">📦 الكمية</label><input type="number" placeholder="0" className="inp" value={invForm.qty} onChange={e => setInvForm({...invForm, qty: e.target.value})} /></div>
+                <div><label className="lbl">💰 سعر القطعة</label><input type="number" placeholder="0" className="inp" value={invForm.price} onChange={e => setInvForm({...invForm, price: e.target.value})} /></div>
+              </div>
+              {invForm.qty && invForm.price && <div className="mini-card" style={{ background: "#f0fdf4", marginBottom: 10 }}><p>الإجمالي</p><p style={{ color: "#16a34a" }}>{fmt(+invForm.qty * +invForm.price)} جنيه</p></div>}
+              <button className="btn-primary" onClick={saveInv}>✅ إضافة للمخزون</button>
+            </div>
+            <div className="inv-total">
+              <p style={{ color: "#86efac", fontSize: 12, marginBottom: 4 }}>📦 إجمالي قيمة المخزون</p>
+              <p style={{ fontSize: 28, fontWeight: "bold" }}>{fmt(totalInventory)} جنيه</p>
+              <p style={{ color: "#86efac", fontSize: 12, marginTop: 4 }}>{inventory.length} صنف</p>
+            </div>
+            {inventory.length === 0 && <div className="card" style={{ textAlign: "center", color: "#9ca3af", padding: 32 }}>مفيش بضاعة لسه</div>}
+            {inventory.map(i => (
+              <div key={i.id} className="card">
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                  <button className="del-btn" onClick={() => { const u = inventory.filter(x => x.id !== i.id); setInventory(u); saveArr(INV_KEY, u); }}>حذف</button>
+                  <div style={{ textAlign: "right" }}>
+                    <p style={{ fontWeight: "bold", color: "#1f2937" }}>{i.name}</p>
+                    {i.supplier && <p style={{ fontSize: 11, color: "#6b7280" }}>🏭 {i.supplier}</p>}
+                  </div>
+                </div>
+                <div className="grid3">
+                  <div className="mini-card" style={{ background: "#eff6ff" }}><p>الكمية</p><p style={{ color: "#2563eb" }}>{i.qty} قطعة</p></div>
+                  <div className="mini-card" style={{ background: "#fff7ed" }}><p>السعر</p><p style={{ color: "#ea580c" }}>{fmt(i.price)}</p></div>
+                  <div className="mini-card" style={{ background: "#f0fdf4" }}><p>الإجمالي</p><p style={{ color: "#16a34a" }}>{fmt(i.total)}</p></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* ===== رأس المال ===== */}
+        {tab === "capital" && (
+          <div>
+            <div className="capital-card">
+              <p style={{ color: "#93c5fd", fontSize: 12, marginBottom: 4 }}>💰 رأس المال الإجمالي</p>
+              <p style={{ fontSize: 30, fontWeight: "bold", marginBottom: 4 }}>{fmt(totalCapital)} جنيه</p>
+              <p style={{ color: "#86efac", fontSize: 13 }}>ربح من 19/4: +{fmt(totalCapital - 121800)} جنيه</p>
+            </div>
+            <div className="card">
+              <p style={{ fontWeight: "bold", color: "#374151", textAlign: "right", marginBottom: 12 }}>📊 تفاصيل رأس المال</p>
+              {[["🏦 بنك مصر", 15259, "#2563eb"],["📦 المخزون عندك", totalInventory, "#16a34a"],["📦 بضاعة عند Bosta", 109800, "#9333ea"],["✅ كاش محصل Bosta", 54340, "#16a34a"],["⏳ كاش متوقع Bosta", 15280, "#ea580c"]].map(([label, val, color]) => (
+                <div key={label} className="row-item">
+                  <span style={{ fontWeight: "bold", fontSize: 14, color }}>{fmt(val)} جنيه</span>
+                  <span style={{ color: "#4b5563" }}>{label}</span>
+                </div>
+              ))}
+            </div>
+            <div className="card">
+              <p style={{ fontWeight: "bold", color: "#374151", textAlign: "right", marginBottom: 12 }}>⚠️ الاستثمارات والعجز</p>
+              {(() => { const deficit = 450000 - totalCapital; return [["👥 إجمالي الاستثمارات", fmt(450000)+" جنيه","#374151"],["💰 رأس المال الحالي", fmt(totalCapital)+" جنيه","#2563eb"],["⚠️ العجز المتبقي", fmt(deficit)+" جنيه", deficit > 0 ? "#dc2626" : "#16a34a"],["⏱️ الوقت المتبقي", `${(deficit/70000).toFixed(1)} شهر`,"#9333ea"]].map(([label, val, color]) => (
+                <div key={label} className="row-item">
+                  <span style={{ fontWeight: "bold", fontSize: 14, color }}>{val}</span>
+                  <span style={{ color: "#4b5563" }}>{label}</span>
+                </div>
+              )); })()}
+            </div>
+            <div className="card">
+              <p style={{ fontWeight: "bold", color: "#374151", textAlign: "right", marginBottom: 12 }}>🎯 الخطة الشهرية</p>
+              {[["يوليو 2026", 70000],["أغسطس 2026", 70000],["سبتمبر 2026", 22246]].map(([month, target]) => (
+                <div key={month} className="row-item">
+                  <span style={{ fontWeight: "bold", fontSize: 14, color: "#16a34a" }}>{fmt(target)} جنيه</span>
+                  <span style={{ color: "#4b5563" }}>{month}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+      </div>
+
+      <nav className="nav">
+        {tabs.map(t => (
+          <button key={t.key} className={`nav-btn ${tab === t.key ? "active" : ""}`} onClick={() => setTab(t.key)}>
+            <span>{t.icon}</span>
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+ReactDOM.render(<App />, document.getElementById("root"));
+</script>
+</body>
+</html>
