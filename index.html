@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نظام دنيا">
+<title>نظام دنيا المحاسبي</title>
+<style>
+html{background:#f3f4f6!important;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:Arial,sans-serif;background:#f3f4f6!important;color:#111827!important;min-height:100vh;direction:rtl;}
+.header{background:#1e3a8a;color:white;padding:14px 16px;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2);}
+.header h1{font-size:17px;font-weight:bold;}
+.content{max-width:480px;margin:0 auto;padding:12px;padding-bottom:75px;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #e5e7eb;display:flex;z-index:100;box-shadow:0 -2px 8px rgba(0,0,0,.08);}
+.nav-btn{flex:1;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;border:none;background:white;cursor:pointer;font-size:10px;font-weight:bold;color:#9ca3af;}
+.nav-btn.active{color:#1d4ed8;background:#eff6ff;}
+.nav-btn .icon{font-size:17px;}
+.card{background:white;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.07);}
+.inp{width:100%;border:2px solid #fbbf24;background:#fefce8;border-radius:11px;padding:10px 12px;text-align:right;font-weight:bold;font-size:14px;outline:none;color:#1f2937;}
+.inp:focus{border-color:#f97316;}
+.lbl{display:block;text-align:right;font-size:11px;font-weight:bold;color:#6b7280;margin-bottom:3px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+.btn{width:100%;padding:13px;border-radius:14px;border:none;font-size:15px;font-weight:bold;color:white;cursor:pointer;background:#1e3a8a;margin-top:8px;}
+.btn.purple{background:#7e22ce;}
+.mini{border-radius:11px;padding:9px;text-align:center;}
+.mini .ml{font-size:10px;color:#9ca3af;margin-bottom:2px;}
+.mini .mv{font-weight:bold;font-size:13px;}
+.section{border-radius:14px;padding:12px;margin-bottom:8px;}
+.section-title{font-weight:bold;font-size:13px;text-align:right;margin-bottom:8px;}
+.msg-box{margin:6px 12px;text-align:center;padding:8px 12px;border-radius:11px;font-size:13px;font-weight:bold;display:none;}
+.msg-box.show{display:block;}
+.msg-box.ok{background:#dcfce7;color:#15803d;}
+.msg-box.err{background:#fee2e2;color:#dc2626;}
+.net-big{border-radius:14px;padding:14px;text-align:center;margin-bottom:10px;}
+.net-big .nl{font-size:11px;color:#6b7280;margin-bottom:2px;}
+.net-big .nv{font-size:36px;font-weight:bold;}
+.net-big .nu{font-size:11px;color:#9ca3af;margin-top:2px;}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f3f4f6;}
+.day-card{background:white;border-radius:14px;padding:12px;margin-bottom:8px;border-right:4px solid #4ade80;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.day-card.neg{border-right-color:#f87171;}
+.del{color:#fca5a5;font-size:11px;background:none;border:none;cursor:pointer;}
+.rate-bar{background:#e5e7eb;border-radius:999px;height:7px;margin-top:5px;}
+.rate-fill{height:7px;border-radius:999px;}
+.capital-card{background:#1e3a8a;color:white;border-radius:18px;padding:16px;margin-bottom:10px;text-align:center;}
+.inv-card{background:#14532d;color:white;border-radius:18px;padding:14px;margin-bottom:10px;text-align:center;}
+.tag{background:#f3f4f6;border-radius:8px;padding:3px 8px;font-size:11px;color:#6b7280;}
+.period-card{background:#f9fafb;border-radius:12px;padding:10px;margin-top:8px;}
+input[type=number]{-moz-appearance:textfield;}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+.tip{background:#fff7ed;border-radius:11px;padding:8px 12px;text-align:center;color:#c2410c;font-weight:bold;font-size:12px;margin-bottom:12px;}
+.empty{text-align:center;color:#9ca3af;padding:40px 20px;font-size:14px;background:white;border-radius:18px;}
+</style>
+</head>
+<body>
+<div class="header"><h1>💼 نظام دنيا المحاسبي</h1></div>
+<div id="msg" class="msg-box"></div>
+<div class="content" id="content"></div>
+<nav class="nav">
+  <button class="nav-btn active" onclick="setTab('daily')" id="tab-daily"><span class="icon">📅</span><span>يومي</span></button>
+  <button class="nav-btn" onclick="setTab('weekly')" id="tab-weekly"><span class="icon">📊</span><span>أسبوعي</span></button>
+  <button class="nav-btn" onclick="setTab('monthly')" id="tab-monthly"><span class="icon">📆</span><span>شهري</span></button>
+  <button class="nav-btn" onclick="setTab('fixed')" id="tab-fixed"><span class="icon">🗓️</span><span>ثابت</span></button>
+  <button class="nav-btn" onclick="setTab('inventory')" id="tab-inventory"><span class="icon">📦</span><span>مخزون</span></button>
+  <button class="nav-btn" onclick="setTab('capital')" id="tab-capital"><span class="icon">💰</span><span>رأس المال</span></button>
+</nav>
+<script>
+const KEY="donia_pro",INV_KEY="donia_pro_inv",MON_KEY="donia_pro_mon";
+const loadArr=k=>{try{return JSON.parse(localStorage.getItem(k))||[];}catch{return[];}};
+const saveArr=(k,d)=>{try{localStorage.setItem(k,JSON.stringify(d));}catch{}};
+const loadObj=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))||def;}catch{return def;}};
+const saveObj=(k,d)=>{try{localStorage.setItem(k,JSON.stringify(d));}catch{}};
+const fmt=n=>Number(n||0).toLocaleString("ar-EG");
+const today=()=>new Date().toISOString().split("T")[0];
+const getWeek=s=>{const d=new Date(s),w=new Date(d);w.setDate(d.getDate()-d.getDay());return w.toISOString().split("T")[0];};
+const getMonth=s=>s?s.slice(0,7):"";
+const $=id=>document.getElementById(id);
+let records=loadArr(KEY),inventory=loadArr(INV_KEY),monExp=loadObj(MON_KEY,{salary:"",rent:"",subscriptions:"",gameya:""});
+let currentTab="daily";
+function flash(t,ok=true){const e=$("msg");e.textContent=t;e.className="msg-box show "+(ok?"ok":"err");setTimeout(()=>{e.className="msg-box";},3000);}
+function setTab(t){currentTab=t;document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));$("tab-"+t).classList.add("active");render();}
+function gf(id){return $(id)?$(id).value:"";}
+function calcIncome(){return(+gf("collected")||0)-(+gf("fees")||0)-(+gf("material")||0);}
+function calcExp(){return(+gf("ads")||0)+(+gf("packing")||0)+(+gf("transport")||0)+(+gf("personal")||0)+(+gf("other")||0);}
+function saveRecord(){
+  if(!gf("collected"))return flash("❌ دخلي التحصيل أولاً",false);
+  const inc=calcIncome(),exp=calcExp(),d=gf("date")||today();
+  const rec={id:Date.now(),date:d,collected:+gf("collected")||0,fees:+gf("fees")||0,material:+gf("material")||0,orders:+gf("orders")||0,returns:+gf("returns")||0,ads:+gf("ads")||0,packing:+gf("packing")||0,transport:+gf("transport")||0,personal:+gf("personal")||0,other:+gf("other")||0,income:inc,expenses:exp,net:inc-exp,week:getWeek(d),month:getMonth(d)};
+  records=[rec,...records].sort((a,b)=>b.date.localeCompare(a.date));
+  saveArr(KEY,records);flash("✅ اتحفظ اليوم!");render();
+}
+function saveInv(){
+  const n=gf("inv-name"),q=gf("inv-qty"),p=gf("inv-price");
+  if(!n||!q||!p)return flash("❌ اكملي بيانات البضاعة",false);
+  inventory=[{id:Date.now(),supplier:gf("inv-supplier"),name:n,qty:+q,price:+p,total:+q*+p},...inventory];
+  saveArr(INV_KEY,inventory);flash("✅ اتحفظت البضاعة!");render();
+}
+function saveFixed(){
+  monExp={salary:gf("m-salary"),rent:gf("m-rent"),subscriptions:gf("m-sub"),gameya:gf("m-gameya")};
+  saveObj(MON_KEY,monExp);flash("✅ اتحفظت المصاريف الثابتة!");
+}
+function delRecord(id){records=records.filter(r=>r.id!==id);saveArr(KEY,records);render();}
+function delInv(id){inventory=inventory.filter(i=>i.id!==id);saveArr(INV_KEY,inventory);render();}
+function rateBar(o,r){
+  if(!o&&!r)return"";
+  const rate=o+r>0?Math.round(o/(o+r)*100):0;
+  const c=rate>=60?"#22c55e":rate>=40?"#eab308":"#ef4444";
+  const tc=rate>=60?"#16a34a":rate>=40?"#ca8a04":"#dc2626";
+  return`<div style="margin-top:8px;padding-top:8px;border-top:1px solid #f3f4f6"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span style="color:#f87171">↩️ مرتجع: ${r}</span><span style="font-weight:bold;color:${tc}">نجاح: ${rate}%</span><span style="color:#4ade80">📦 أوردرات: ${o}</span></div><div class="rate-bar"><div class="rate-fill" style="width:${rate}%;background:${c}"></div></div></div>`;
+}
+function agg(arr){return arr.reduce((a,r)=>({collected:a.collected+r.collected,fees:a.fees+(r.fees||0),material:a.material+(r.material||0),orders:a.orders+(r.orders||0),returns:a.returns+(r.returns||0),ads:a.ads+(r.ads||0),packing:a.packing+(r.packing||0),transport:a.transport+(r.transport||0),personal:a.personal+(r.personal||0),other:a.other+(r.other||0),income:a.income+r.income,expenses:a.expenses+r.expenses,net:a.net+r.net,days:a.days+1}),{collected:0,fees:0,material:0,orders:0,returns:0,ads:0,packing:0,transport:0,personal:0,other:0,income:0,expenses:0,net:0,days:0});}
+function periodCard(d){
+  const nc=d.net>=0?"#16a34a":"#dc2626",nb=d.net>=0?"#f0fdf4":"#fef2f2";
+  const det=[["📱 إعلانات",d.ads],["📦 تغليف",d.packing],["🚗 مواصلات",d.transport],["👤 شخصية",d.personal],["➕ أخرى",d.other]].filter(([,v])=>v>0).map(([l,v])=>`<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span style="font-weight:bold;color:#374151">${fmt(v)} جنيه</span><span style="color:#6b7280">${l}</span></div>`).join("");
+  const pct=d.income>0?`<div style="margin-top:6px;padding-top:6px;border-top:1px solid #e5e7eb"><div style="display:flex;justify-content:space-between;font-size:11px"><span style="font-weight:bold;color:#f97316">${Math.round(d.ads/d.income*100)}%</span><span style="color:#9ca3af">نسبة الإعلانات</span></div><div style="display:flex;justify-content:space-between;font-size:11px;margin-top:2px"><span style="font-weight:bold;color:#ef4444">${Math.round(d.expenses/d.income*100)}%</span><span style="color:#9ca3af">نسبة المصاريف</span></div></div>`:"";
+  return`<div class="net-big" style="background:${nb}"><div class="nl">🎯 صافي الربح</div><div class="nv" style="color:${nc}">${fmt(d.net)}</div><div class="nu">جنيه${d.days>1?` | متوسط: ${fmt(Math.round(d.net/d.days))}`:" "}</div></div><div class="grid2" style="margin-bottom:8px"><div class="mini" style="background:#eff6ff"><div class="ml">💰 التحصيل</div><div class="mv" style="color:#2563eb">${fmt(d.income)}</div></div><div class="mini" style="background:#fef2f2"><div class="ml">💸 المصاريف</div><div class="mv" style="color:#dc2626">${fmt(d.expenses)}</div></div></div><div class="period-card">${det}${pct}</div>${rateBar(d.orders,d.returns)}`;
+}
+function updateLive(){
+  const inc=calcIncome(),exp=calcExp(),net=inc-exp;
+  const o=+gf("orders")||0,r=+gf("returns")||0;
+  const rate=o+r>0?Math.round(o/(o+r)*100):0;
+  if(gf("collected")){const bl=$("bosta-live");if(bl){bl.style.display="grid";const li=$("live-income");if(li)li.textContent=fmt(inc)+" جنيه";}}
+  if(o+r>0){const rb=$("live-rate-box");if(rb){rb.style.display="block";const lr=$("live-rate");if(lr){lr.textContent=rate+"%";lr.style.color=rate>=60?"#15803d":rate>=40?"#a16207":"#dc2626";}}}
+  const le=$("live-exp");if(le)le.textContent=fmt(exp)+" جنيه";
+  const lnv=$("live-net-val");if(lnv){lnv.textContent=fmt(net);lnv.style.color=net>=0?"#16a34a":"#dc2626";}
+  const ln=$("live-net");if(ln)ln.style.background=net>=0?"#f0fdf4":"#fef2f2";
+}
+function renderDaily(){
+  const cards=records.slice(0,7).map(r=>`<div class="day-card ${r.net<0?"neg":""}"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><button class="del" onclick="delRecord(${r.id})">حذف</button><span style="font-weight:bold;color:#374151">${r.date}</span></div><div class="grid3"><div class="mini" style="background:#eff6ff"><div class="ml">تحصيل</div><div class="mv" style="color:#2563eb">${fmt(r.income)}</div></div><div class="mini" style="background:#fef2f2"><div class="ml">مصاريف</div><div class="mv" style="color:#dc2626">${fmt(r.expenses)}</div></div><div class="mini" style="background:${r.net>=0?"#f0fdf4":"#fef2f2"}"><div class="ml">صافي</div><div class="mv" style="color:${r.net>=0?"#16a34a":"#dc2626"}">${fmt(r.net)}</div></div></div>${rateBar(r.orders,r.returns)}</div>`).join("")||`<div class="empty">ابدأي وسجلي أول يوم! 🚀</div>`;
+  return`<div class="card"><div class="tip">⏱️ سجلي بيانات اليوم</div><label class="lbl">📅 التاريخ</label><input type="date" id="date" class="inp" value="${today()}" style="margin-bottom:10px"><div class="section" style="background:#eff6ff"><div class="section-title" style="color:#1d4ed8">📦 Bosta</div><label class="lbl">💰 التحصيل</label><input type="number" id="collected" class="inp" placeholder="0" oninput="updateLive()" style="margin-bottom:8px"><div class="grid2" style="margin-bottom:8px"><div><label class="lbl">رسوم Bosta</label><input type="number" id="fees" class="inp" placeholder="0" oninput="updateLive()"></div><div><label class="lbl">Bosta Material</label><input type="number" id="material" class="inp" placeholder="0" oninput="updateLive()"></div></div><div class="grid2" style="margin-bottom:8px"><div><label class="lbl">📦 عدد الأوردرات</label><input type="number" id="orders" class="inp" placeholder="0" oninput="updateLive()"></div><div><label class="lbl">↩️ عدد المرتجع</label><input type="number" id="returns" class="inp" placeholder="0" oninput="updateLive()"></div></div><div class="grid2" id="bosta-live" style="display:none"><div class="mini" style="background:#dbeafe"><div class="ml">صافي التحصيل</div><div class="mv" id="live-income" style="color:#1d4ed8">0</div></div><div class="mini" id="live-rate-box" style="display:none"><div class="ml">نسبة النجاح</div><div class="mv" id="live-rate">0%</div></div></div></div><div class="section" style="background:#fef2f2"><div class="section-title" style="color:#b91c1c">💸 المصاريف</div><div class="grid2"><div style="margin-bottom:8px"><label class="lbl">📱 إعلانات فوري</label><input type="number" id="ads" class="inp" placeholder="0" oninput="updateLive()"></div><div style="margin-bottom:8px"><label class="lbl">📦 تغليف</label><input type="number" id="packing" class="inp" placeholder="0" oninput="updateLive()"></div><div style="margin-bottom:8px"><label class="lbl">🚗 مواصلات</label><input type="number" id="transport" class="inp" placeholder="0" oninput="updateLive()"></div><div style="margin-bottom:8px"><label class="lbl">👤 شخصية</label><input type="number" id="personal" class="inp" placeholder="0" oninput="updateLive()"></div><div style="margin-bottom:8px"><label class="lbl">➕ أخرى</label><input type="number" id="other" class="inp" placeholder="0" oninput="updateLive()"></div></div><div class="mini" style="background:#fee2e2"><div class="ml">إجمالي المصاريف</div><div class="mv" id="live-exp" style="color:#dc2626">0</div></div></div><div class="net-big" id="live-net" style="background:#f0fdf4"><div class="nl">🎯 صافي اليوم</div><div class="nv" id="live-net-val" style="color:#16a34a">0</div><div class="nu">جنيه</div></div><button class="btn" onclick="saveRecord()">✅ حفظ اليوم</button></div><p style="font-weight:bold;color:#4b5563;font-size:13px;text-align:right;margin-bottom:8px">آخر الأيام (${records.length})</p>${cards}`;
+}
+function groupBy(key){const m={};records.forEach(r=>{if(!m[r[key]])m[r[key]]=[];m[r[key]].push(r);});return m;}
+function renderWeekly(){const g=groupBy("week"),k=Object.keys(g).sort((a,b)=>b.localeCompare(a));if(!k.length)return`<div class="empty">مفيش بيانات لسه</div>`;return k.map(w=>{const d=agg(g[w]);return`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="tag">${d.days} أيام</span><span style="font-weight:bold;color:#374151">أسبوع ${w}</span></div>${periodCard(d)}</div>`;}).join("");}
+function renderMonthly(){
+  const g=groupBy("month"),k=Object.keys(g).sort((a,b)=>b.localeCompare(a));
+  const mt=(+monExp.salary||0)+(+monExp.rent||0)+(+monExp.subscriptions||0)+(+monExp.gameya||0);
+  if(!k.length)return`<div class="empty">مفيش بيانات لسه</div>`;
+  return k.map(m=>{const d=agg(g[m]);const fs=mt>0?`<div style="margin-top:10px;background:#faf5ff;border-radius:12px;padding:10px"><p style="font-size:11px;font-weight:bold;color:#7e22ce;text-align:right;margin-bottom:6px">🗓️ المصاريف الثابتة</p><div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:bold;color:#7e22ce">${fmt(mt)} جنيه</span><span style="color:#6b7280">إجمالي ثابت</span></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-top:4px"><span style="font-weight:bold;color:${d.net-mt>=0?"#16a34a":"#dc2626"}">${fmt(d.net-mt)} جنيه</span><span style="color:#6b7280">صافي بعد الثابت</span></div></div>`:"";return`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="tag">${d.days} يوم</span><span style="font-weight:bold;color:#374151;font-size:15px">${m}</span></div>${periodCard(d)}${fs}</div>`;}).join("");
+}
+function renderFixed(){
+  const mt=(+monExp.salary||0)+(+monExp.rent||0)+(+monExp.subscriptions||0)+(+monExp.gameya||0);
+  return`<div class="card"><div class="tip" style="background:#faf5ff;color:#7e22ce">🗓️ المصاريف الثابتة كل شهر</div><label class="lbl">👷 مرتبات</label><input type="number" id="m-salary" class="inp" placeholder="0" value="${monExp.salary||""}" style="margin-bottom:8px"><label class="lbl">🏠 إيجار</label><input type="number" id="m-rent" class="inp" placeholder="0" value="${monExp.rent||""}" style="margin-bottom:8px"><label class="lbl">💻 اشتراكات مواقع</label><input type="number" id="m-sub" class="inp" placeholder="0" value="${monExp.subscriptions||""}" style="margin-bottom:8px"><label class="lbl">🏦 قسط جمعية الشغل</label><input type="number" id="m-gameya" class="inp" placeholder="0" value="${monExp.gameya||""}" style="margin-bottom:10px"><div class="mini" style="background:#faf5ff;margin-bottom:10px"><div class="ml">إجمالي المصاريف الثابتة</div><div class="mv" style="color:#7e22ce;font-size:20px">${fmt(mt)} جنيه / شهر</div></div><button class="btn purple" onclick="saveFixed()">✅ حفظ المصاريف الثابتة</button></div><div class="card"><p style="font-weight:bold;color:#374151;text-align:right;margin-bottom:10px">📊 التفاصيل</p>${[["👷 مرتبات",monExp.salary],["🏠 إيجار",monExp.rent],["💻 اشتراكات",monExp.subscriptions],["🏦 قسط جمعية",monExp.gameya]].map(([l,v])=>`<div class="row"><span style="font-weight:bold;font-size:14px;color:#7e22ce">${fmt(+v||0)} جنيه</span><span style="color:#4b5563">${l}</span></div>`).join("")}</div>`;
+}
+function renderInventory(){
+  const total=inventory.reduce((s,i)=>s+(i.total||0),0);
+  const items=inventory.map(i=>`<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><button class="del" onclick="delInv(${i.id})">حذف</button><div style="text-align:right"><p style="font-weight:bold;color:#1f2937">${i.name}</p>${i.supplier?`<p style="font-size:11px;color:#6b7280">🏭 ${i.supplier}</p>`:""}</div></div><div class="grid3"><div class="mini" style="background:#eff6ff"><div class="ml">الكمية</div><div class="mv" style="color:#2563eb">${i.qty} قطعة</div></div><div class="mini" style="background:#fff7ed"><div class="ml">السعر</div><div class="mv" style="color:#ea580c">${fmt(i.price)}</div></div><div class="mini" style="background:#f0fdf4"><div class="ml">الإجمالي</div><div class="mv" style="color:#16a34a">${fmt(i.total)}</div></div></div></div>`).join("")||`<div class="empty">مفيش بضاعة لسه</div>`;
+  return`<div class="card"><div class="tip">📦 إضافة بضاعة جديدة</div><label class="lbl">🏭 اسم المورد</label><input type="text" id="inv-supplier" class="inp" placeholder="اسم المورد" style="margin-bottom:8px"><label class="lbl">🛍️ اسم المنتج</label><input type="text" id="inv-name" class="inp" placeholder="اسم المنتج" style="margin-bottom:8px"><div class="grid2" style="margin-bottom:8px"><div><label class="lbl">📦 الكمية</label><input type="number" id="inv-qty" class="inp" placeholder="0"></div><div><label class="lbl">💰 سعر القطعة</label><input type="number" id="inv-price" class="inp" placeholder="0"></div></div><button class="btn" onclick="saveInv()">✅ إضافة للمخزون</button></div><div class="inv-card"><p style="color:#86efac;font-size:12px;margin-bottom:4px">📦 إجمالي قيمة المخزون</p><p style="font-size:26px;font-weight:bold">${fmt(total)} جنيه</p><p style="color:#86efac;font-size:12px;margin-top:4px">${inventory.length} صنف</p></div>${items}`;
+}
+function renderCapital(){
+  const ti=inventory.reduce((s,i)=>s+(i.total||0),0);
+  const cap=15259+ti+109800+54340+15280,def=450000-cap;
+  return`<div class="capital-card"><p style="color:#93c5fd;font-size:12px;margin-bottom:4px">💰 رأس المال الإجمالي</p><p style="font-size:28px;font-weight:bold;margin-bottom:4px">${fmt(cap)} جنيه</p><p style="color:#86efac;font-size:13px">ربح من 19/4: +${fmt(cap-121800)} جنيه</p></div><div class="card"><p style="font-weight:bold;color:#374151;text-align:right;margin-bottom:10px">📊 تفاصيل رأس المال</p>${[["🏦 بنك مصر",15259,"#2563eb"],["📦 المخزون عندك",ti,"#16a34a"],["📦 بضاعة عند Bosta",109800,"#9333ea"],["✅ كاش محصل Bosta",54340,"#16a34a"],["⏳ كاش متوقع Bosta",15280,"#ea580c"]].map(([l,v,c])=>`<div class="row"><span style="font-weight:bold;font-size:14px;color:${c}">${fmt(v)} جنيه</span><span style="color:#4b5563">${l}</span></div>`).join("")}</div><div class="card"><p style="font-weight:bold;color:#374151;text-align:right;margin-bottom:10px">⚠️ الاستثمارات والعجز</p>${[["👥 إجمالي الاستثمارات",fmt(450000)+" جنيه","#374151"],["💰 رأس المال الحالي",fmt(cap)+" جنيه","#2563eb"],["⚠️ العجز المتبقي",fmt(def)+" جنيه",def>0?"#dc2626":"#16a34a"],["⏱️ الوقت المتبقي",(def/70000).toFixed(1)+" شهر","#9333ea"]].map(([l,v,c])=>`<div class="row"><span style="font-weight:bold;font-size:14px;color:${c}">${v}</span><span style="color:#4b5563">${l}</span></div>`).join("")}</div><div class="card"><p style="font-weight:bold;color:#374151;text-align:right;margin-bottom:10px">🎯 الخطة الشهرية</p>${[["يوليو 2026",70000],["أغسطس 2026",70000],["سبتمبر 2026",22246]].map(([m,t])=>`<div class="row"><span style="font-weight:bold;font-size:14px;color:#16a34a">${fmt(t)} جنيه</span><span style="color:#4b5563">${m}</span></div>`).join("")}</div>`;
+}
+function render(){const c=$("content");if(currentTab==="daily")c.innerHTML=renderDaily();else if(currentTab==="weekly")c.innerHTML=renderWeekly();else if(currentTab==="monthly")c.innerHTML=renderMonthly();else if(currentTab==="fixed")c.innerHTML=renderFixed();else if(currentTab==="inventory")c.innerHTML=renderInventory();else if(currentTab==="capital")c.innerHTML=renderCapital();}
+render();
+</script>
+</body>
+</html>
